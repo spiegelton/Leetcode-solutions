@@ -1,0 +1,219 @@
+//Error code
+class NumArray {
+
+    int[] fenwickArr;
+    int[] arr;
+    
+    public int getRightMostSetBitIndex(int index) {
+        
+        for(int i=0; i<32; i++) {
+            if(((1<<i)&index) != 0 ) {
+                return i;
+            }
+        }
+        return 0;
+    }
+    
+    public int getSum(int start, int end, int[] prefixSumOfArr) {
+        
+        int sum1 = prefixSumOfArr[end];
+        int sum2 = 0;
+        
+        if(start - 1 > 0) {
+            sum2 = prefixSumOfArr[start - 1];
+        }
+        
+        return sum1 - sum2;
+    }
+    
+    public int getPrefixSum(int[] fenwickArr, int index) {
+        int sum = 0;
+        
+        while(index > 0) {
+            
+            sum += fenwickArr[index];
+            int rightMostSetBitIndex = getRightMostSetBitIndex(index);
+            index = index - (int) Math.pow(2, rightMostSetBitIndex) + 1;
+            index--;
+            
+        }
+        
+        return sum;
+    }
+    public NumArray(int[] nums) {
+        
+        this.fenwickArr = new int[nums.length + 1];
+        this.arr = new int[nums.length + 1];
+        int[] prefixSumOfArr = new int[arr.length];
+        
+        for(int i=1; i<=nums.length; i++) {
+            
+            arr[i] = nums[i-1];
+            
+        }
+        
+        for(int i=1; i<prefixSumOfArr.length; i++) {
+            prefixSumOfArr[i] = prefixSumOfArr[i - 1] + arr[i];
+        }
+        
+        for(int i=1; i<=nums.length; i++) {
+            
+            int high = i;
+            int rightMostSetBitIndex = getRightMostSetBitIndex(i);
+            int low = high - (int) Math.pow(2, rightMostSetBitIndex) + 1;
+            int sum = getSum(low, high, prefixSumOfArr);
+            fenwickArr[high] = sum;
+            
+        }
+        
+        
+    }
+    
+    public void update(int index, int val) {
+        
+        int prevVal = arr[index];
+        arr[index] = val;
+        while(index < arr.length) {
+            fenwickArr[index] += (val - prevVal);
+            int rightMostSetBitIndex = getRightMostSetBitIndex(index);
+            index += (int) Math.pow(2, rightMostSetBitIndex);
+        }
+    }
+    
+    public int sumRange(int left, int right) {
+        
+        left++;
+        right++;
+        
+        int sum1 = getPrefixSum(fenwickArr, right);
+        int sum2 = getPrefixSum(fenwickArr, left - 1);
+        
+        return sum1 - sum2;
+        
+    }
+}
+
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * NumArray obj = new NumArray(nums);
+ * int param_1 = obj.sumRange(left,right);
+ */
+
+
+//segment tree
+//https://www.youtube.com/watch?v=2bSS8rtFym4&t=732s
+//https://www.youtube.com/watch?v=Ic7OO3Uw6J0
+class NumArray {
+
+    class Node{
+        int start;
+        int end;
+        int sum;
+        Node left;
+        Node right;
+        Node(int start, int end){
+            this.start=start;
+            this.end=end;
+            this.sum=0;
+            this.left=null;
+            this.right=null;
+        }
+        @Override
+        public String toString(){
+            return "start: "+start+" end: "+end+" sum: "+sum;
+        }
+    }
+    Node head;
+    int[] nums;
+    int rangeSum=0;
+    public Node constructSegmentTree(int left, int right){
+        if(left>right){
+            return null;
+        }
+        Node curr=new Node(left,right);
+        int mid=left+(right-left)/2;
+        if(left==right){
+          curr.sum=this.nums[left];// or curr.sum=this.nums[right];
+        }else{
+             curr.left=constructSegmentTree(left,mid);
+             curr.right=constructSegmentTree(mid+1,right);
+            curr.sum=curr.left.sum+curr.right.sum;
+        }
+        
+     //    System.out.println(curr);
+           return curr;
+    }
+    public void updateSegmentTreeHelper(int index,Node head, int diff){
+        
+        if(head==null){
+            return;
+        }
+        
+        if(index>=head.start&&index<=head.end){
+            head.sum+=diff;
+            updateSegmentTreeHelper(index,head.left,diff);
+            updateSegmentTreeHelper(index,head.right,diff);
+        }
+        
+    }
+    
+    public void sumRangeHelper(Node head, int left, int right){
+        
+        if(head==null){
+            return;  
+        }
+        if(head.end<left||head.start>right){ // [0,1] (2,4) (5,6)
+            return;
+        }
+     //   System.out.println(head);
+        if(left<=head.start&&right>=head.end){
+         //   System.out.println(head); //1,2  ----- 0,2
+            
+            this.rangeSum+=head.sum;
+        }else{
+            sumRangeHelper(head.left,left,right);
+            sumRangeHelper(head.right,left,right);
+        }
+        
+    }
+    public NumArray(int[] nums) {
+        
+        this.nums=nums;
+        this.head=constructSegmentTree(0,this.nums.length-1);
+        
+        
+    }
+    
+    public void update(int index, int val) {
+        
+        int oldVal=this.nums[index];
+        int diff=val-oldVal; //add diff to segment for a range
+        this.nums[index]=val;
+        updateSegmentTreeHelper(index,this.head,diff);
+        
+    }
+    
+    public int sumRange(int left, int right) {
+        
+        this.rangeSum=0;
+        sumRangeHelper(this.head,left,right);
+        
+        return this.rangeSum;
+    }
+}
+
+/*
+
+   0-2
+   
+0-1    2
+  
+0  1
+   
+*/
+/**
+ * Your NumArray object will be instantiated and called as such:
+ * NumArray obj = new NumArray(nums);
+ * obj.update(index,val);
+ * int param_2 = obj.sumRange(left,right);
+ */

@@ -1,0 +1,388 @@
+// we always check 3 condition to conver all ranges:
+num <= maxHeap
+num >= maxHeap and maxHeap <= minHeap
+num >= minHeap
+class MedianFinder {
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a,b) -> b - a); // will be greater in size
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>((a,b) -> a - b);
+    public MedianFinder() {
+        
+    }
+    
+    public void addNum(int num) {
+        if(maxHeap.isEmpty()) {
+            maxHeap.add(num);
+        } else if(minHeap.isEmpty()) {
+            maxHeap.add(num);
+            minHeap.add(maxHeap.poll());
+        } else {
+            if(maxHeap.size() == minHeap.size()) {
+                if(num <= maxHeap.peek()) {
+                    maxHeap.add(num);
+                } else if(num < minHeap.peek()) {
+                    maxHeap.add(num);
+                } else {
+                    maxHeap.add(minHeap.poll());
+                    minHeap.add(num);
+                }
+            } else {
+
+                if(num <= maxHeap.peek()) {
+                    minHeap.add(maxHeap.poll());
+                    maxHeap.add(num);
+                } else if(num < minHeap.peek()) {
+                   maxHeap.add(num);
+                   minHeap.add(maxHeap.poll());
+                } else {
+                    minHeap.add(num);
+                }
+
+            }
+        }
+
+
+    }
+
+
+    
+    public double findMedian() {
+        int size = maxHeap.size() + minHeap.size();
+      // System.out.println("For calculation maxHeap: " + maxHeap + "minHeap: " + minHeap);
+        if(size%2 == 0) {
+            double sum = maxHeap.peek() + minHeap.peek();
+            return sum/2;
+
+        } else {
+            return (double) maxHeap.peek();
+        }
+        
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
+
+ /*
+
+10
+
+3,4       5,6
+
+ */
+
+
+class MedianFinder {
+
+    int totalNumbers;
+    //greater element at top
+    PriorityQueue<Integer> leftArr; //if totalNumbers is odd then leftArr.size() is greater by 1 than rightArr.size()
+    //smaller element on top
+    PriorityQueue<Integer> rightArr;
+    
+    public MedianFinder() {
+        
+        this.totalNumbers = 0;
+        this.leftArr = new PriorityQueue<Integer>((a,b)->b-a);
+        this.rightArr = new PriorityQueue<Integer>();
+        
+    }
+    
+    public void addNum(int num) {
+        
+        if(leftArr.isEmpty()) {
+            leftArr.add(num);
+        } else {
+            
+            int size = leftArr.size() + rightArr.size();
+            if(size%2 == 0) { 
+                if(num <= rightArr.peek()) {
+                    leftArr.add(num);
+                } else {
+                    leftArr.add(rightArr.poll());
+                    rightArr.add(num);
+                }
+                
+                
+            } else {
+                if(num >= leftArr.peek()) {
+                    rightArr.add(num);
+                } else {
+                    rightArr.add(leftArr.poll());
+                    leftArr.add(num);
+                }
+            }
+            
+        }
+        
+        totalNumbers++;
+       // System.out.println("leftArr: "+leftArr+" rightArr: "+rightArr);
+    }
+    
+    public double findMedian() {
+        
+     //   System.out.println("leftArr: "+leftArr+" rightArr: "+rightArr);
+        if(totalNumbers%2 == 0) {
+            int num1 = leftArr.peek();
+            int num2 = rightArr.peek();
+            return (double) (num1+num2)/2;
+        }
+        
+        int num1 = leftArr.peek();
+        return num1;
+        
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
+
+    
+
+
+class MedianFinder {
+    
+    PriorityQueue<Integer> leftHeap;
+    PriorityQueue<Integer> rightHeap;
+    public MedianFinder() {
+        this.leftHeap=new PriorityQueue<Integer>((a,b)->b-a);
+        this.rightHeap=new PriorityQueue<Integer>((a,b)->a-b);
+    }
+    
+    public void addNum(int num) {
+        
+        int totalElements=leftHeap.size()+rightHeap.size();
+        
+        if(totalElements==0){
+            leftHeap.add(num);
+        } else if (totalElements%2==0){
+            
+            if(num<=leftHeap.peek()){
+                leftHeap.add(num);
+            } else {
+                rightHeap.add(num);
+                leftHeap.add(rightHeap.poll());
+            }
+            
+        } else{
+            
+            if(num>= leftHeap.peek() ){
+                rightHeap.add(num);
+            } else {
+                leftHeap.add(num);
+                rightHeap.add(leftHeap.poll());
+            }
+            
+        }
+        
+        
+    }
+    
+    public double findMedian() {
+        
+        int totalElements=leftHeap.size()+rightHeap.size();
+        if(totalElements%2==0){
+            
+            double median = (double) (leftHeap.peek()+rightHeap.peek())/2;
+            return median;
+        }else {
+            return leftHeap.peek();
+        }
+        
+    }
+}
+
+
+
+/*
+
+
+How to find median:
+total-element = 2 heap size 
+
+Case 1:total-element == even then addition of top of both heap/2
+Case 2: total-element == odd then left heap top
+
+
+Filling heap:
+Cases 1: both heap is empty: then push to left heap
+Case 2: if total heap size == even, then check if lef heap top >=num, insert in left else insert in right heap and take out top of right heap
+case 3 if total heap size is odd, then insert in right heap if element is >= right heap top else insert in left heap and take out top and put in right heap
+
+
+
+*/
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
+
+    /*
+    https://www.youtube.com/watch?v=1LkOrc-Le-Y
+    
+    We keep track of maxheap from left subarray and min heap from right subarry and middle elemet is mean. for our convience we take maxheap>=minheap+1
+    
+    */
+
+class MedianFinder {
+
+    /** initialize your data structure here. */
+    PriorityQueue<Integer> leftArr; //max heap
+    PriorityQueue<Integer> rightArr; //min heap
+    public MedianFinder() {
+        
+        leftArr=new PriorityQueue<Integer>((Integer a, Integer b)->{
+            return b-a;
+        });
+        rightArr=new PriorityQueue<Integer>((Integer a, Integer b)->{
+            return a-b;
+        });
+    }
+    
+    public void addNum(int num) {
+        
+        if(rightArr.isEmpty()){ 
+            rightArr.add(num);//first time insert in right
+        }else if(leftArr.isEmpty()){
+            
+            if(num<=rightArr.peek()){ //insert in left as element lies in left side
+                leftArr.add(num);
+            }else{
+                //right side has less element so we take it out and insert in left and put greater in right
+                   int rightMaxNum=rightArr.poll();
+                    rightArr.add(num);
+                    leftArr.add(rightMaxNum); 
+            }
+        
+            
+        } else{
+            
+        int rightSize=rightArr.size();
+        int leftSize=leftArr.size(); 
+            //in this since size was equal/even, the new element will sum of subrray arr or right and left becomes odd, so we right subrray has a extra element than left
+            if(rightSize==leftSize){
+                
+                //take out max from left and insert into right and insert small one left
+                 if(num<=leftArr.peek()){
+                     
+                    int leftMaxNum=leftArr.poll(); 
+                    leftArr.add(num);
+                    rightArr.add(leftMaxNum);
+                     
+                 }else{ //element is large, so directly insert in right arr
+                     rightArr.add(num); //insert in right as it lies in right
+                 }
+                
+            }else{
+                
+                //we insert at left array as we know element lies of left hand side and if we insert in right then right side size becomes greater by 2
+                if(num<=rightArr.peek()){
+                    leftArr.add(num);
+                }else{ //element from right min is taken and insert to left, as we have to make size equal between left and right 
+                    
+                    int rightMaxNum=rightArr.poll();
+                    rightArr.add(num);
+                    leftArr.add(rightMaxNum);
+                }
+            }
+        }
+        
+    }
+    
+    public double findMedian() {
+        
+        int rightSize=rightArr.size();
+        int leftSize=leftArr.size();
+
+        if(rightSize==leftSize){
+            
+            int sum=rightArr.peek()+leftArr.peek();
+            double median= (double) sum/2;
+            return median;
+        }else{
+            return (double) rightArr.peek();
+        }
+        
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */
+
+class MedianFinder {
+
+    //left to median
+    PriorityQueue<Integer> maxHeap;
+   //median to right
+    PriorityQueue<Integer> minHeap;
+    
+    public MedianFinder() {
+        this.minHeap = new PriorityQueue<Integer>((a,b)->a-b);
+        this.maxHeap = new PriorityQueue<Integer>((a,b)->b-a);
+    }
+    
+    public void addNum(int num) {
+        
+        int totalStreamLength = maxHeap.size() + minHeap.size();
+        
+        if(totalStreamLength%2 == 0) { 
+            //addition of num will cause the stream of odd length so insert in left heap (maxHeap)
+            if(this.maxHeap.size() == 0) {
+                this.maxHeap.add(num);
+            } else if((num <= this.maxHeap.peek()) || (num >= this.maxHeap.peek() && num < this.minHeap.peek() )) {
+                this.maxHeap.add(num);
+            } else {
+               this.maxHeap.add(this.minHeap.poll());
+               this.minHeap.add(num);
+            }
+            
+        } else {
+            //addition of num will cause the stream of even length so insert in right heap (maxHeap)
+            if(num <= this.maxHeap.peek()) {
+                this.minHeap.add(this.maxHeap.poll());
+                this.maxHeap.add(num);
+            } else if(num > this.maxHeap.peek()) {
+                this.minHeap.add(num);
+            }
+            
+        }
+        
+       // System.out.println("after adding maxHeap: "+maxHeap+" minHeap: "+minHeap);
+            
+    }
+    
+    public double findMedian() {
+        
+        int totalStreamLength = maxHeap.size() + minHeap.size();
+        
+        if(totalStreamLength%2 == 0){
+            int total = maxHeap.peek() + minHeap.peek();
+            //System.out.println("totalStreamLength: "+totalStreamLength+" total: "+total);
+            return (double) total/2;
+        }
+        
+        return maxHeap.peek();
+        
+    }
+}
+
+/**
+ * Your MedianFinder object will be instantiated and called as such:
+ * MedianFinder obj = new MedianFinder();
+ * obj.addNum(num);
+ * double param_2 = obj.findMedian();
+ */

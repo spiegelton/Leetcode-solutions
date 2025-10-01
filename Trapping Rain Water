@@ -1,0 +1,116 @@
+/*
+https://www.youtube.com/watch?v=C8UjlJZsHBw
+*/
+    
+    class Solution {
+    public int trap(int[] height) {
+        
+        int[] maxLeftoRight = new int[height.length];
+        int[] maxRightToLeft = new int[height.length];
+        
+        Arrays.fill(maxLeftoRight, Integer.MIN_VALUE);
+        Arrays.fill(maxRightToLeft, Integer.MIN_VALUE);
+        maxLeftoRight[0] = height[0];
+        maxRightToLeft[maxRightToLeft.length - 1] = height[height.length - 1];
+        
+        for(int i=1; i<height.length; i++) {
+            
+            maxLeftoRight[i] = Math.max(height[i], maxLeftoRight[i - 1]);
+        }
+        
+        for(int i=height.length - 2; i >= 0; i--) {
+            
+            maxRightToLeft[i] = Math.max(height[i], maxRightToLeft[i + 1]);
+        }
+        
+        int totalWater = 0;
+        
+        for(int i=0; i<height.length; i++) {
+            
+            int minHeight = Math.min(maxRightToLeft[i], maxLeftoRight[i]);
+            totalWater += Math.abs(minHeight - height[i]);
+        }
+        
+        return totalWater;
+    }
+}
+
+    
+class Solution {
+    public int trap(int[] height) {
+        
+int n = height.length;
+        if(n<=2)
+            return 0;
+        
+        int maxLeft = height[0];
+        int maxRight = height[n-1];
+        int trappedWater = 0;
+        int left = 1;   //Left pointer
+        int right = n-2;    //Right pointer
+        while(left<=right) {
+            if(maxLeft<maxRight) {
+                if(height[left]>=maxLeft)
+                    maxLeft = height[left];
+                else
+                    trappedWater += maxLeft-height[left];
+                left+=1;
+            } else {
+                if(height[right]>maxRight)
+                    maxRight = height[right];
+                else
+                    trappedWater += maxRight-height[right];
+                right-=1;
+            }
+        }
+        return trappedWater;
+        
+    }
+}
+/*
+Similar to histogram question in which we find maximum rectangle area formed
+Water to be filled at an index we need to have atleast to element with higher tallness on left and right. then we know it can hold water. we need to find next greater element on both sides and then minimum of them and one of samller length in taller ones would limit else it would over flow. then we substract current height from it. the left over is the amount of water it can hold
+
+*/
+/*
+class Solution {
+    /*
+    Store the water by knowing a current i left and right most maximum number
+    
+    */
+    public int trap(int[] height) {
+        
+        if(height.length==0)
+            return 0;
+        
+        int left_max_heigh[]= new int[height.length];
+        int right_max_heigh[]= new int[height.length];
+        
+        int right_max=height[height.length-1];
+        int left_max=height[0];
+    
+        for(int i=height.length-1;i>=0;i--)
+        {
+            right_max=right_max_heigh[i]=Math.max(right_max,height[i]);
+           // System.out.println(right_max_heigh[i]);
+        }
+        
+         for(int i=0;i<height.length;i++)
+        {
+            left_max=left_max_heigh[i]=Math.max(left_max,height[i]);
+        }
+        
+        int max_volume=0;
+          for(int i=0;i<height.length;i++)
+        {
+              
+              max_volume=max_volume+Math.min(left_max_heigh[i],right_max_heigh[i])-height[i];
+          }
+        
+        return max_volume;
+        
+    }
+}
+*/
+
+

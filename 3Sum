@@ -1,0 +1,142 @@
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> result = new ArrayList<>();
+        Integer prev = null;
+        for(int i = 0; i < nums.length; i++) {
+            if(prev != null && nums[i] == prev) {
+                continue;
+            }
+            int target = -nums[i];
+            int start = i +1;
+            int end = nums.length - 1;
+            while(start < end) {
+                int sum = nums[start] + nums[end];
+                if(sum == target) {
+                    result.add(List.of(nums[i], nums[start], nums[end]));
+                    int temp = nums[start];
+                    while(start < end && nums[start] == temp) {
+                        start++;
+                    }
+                } else if(sum < target) {
+                    start++;
+                } else {
+                    end--;
+                }
+            }
+            prev = nums[i];
+        }
+        return result;
+    }
+}
+/*
+
+//[-1,0,1,2,-1,-4]
+// [-4,-1,-1,0,1,]
+
+*/
+
+
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        
+        Arrays.sort(nums);
+        List<List<Integer>> result = new ArrayList<>();
+   //     System.out.println("nums: "+Arrays.toString(nums));
+        int prev = 1000000;
+        for(int i=0; i < nums.length; i++) {
+            
+            if(prev == nums[i]) {
+                continue;
+            }
+            
+            int target = -nums[i];
+            
+            int start = i + 1;
+            int end = nums.length - 1;
+            
+            while(start < end) {
+                
+                int sum = nums[start] + nums[end];
+                
+                if(sum == target) {
+                    
+                    List<Integer> tempResult = new ArrayList<>();
+                    tempResult.add(nums[i]);
+                    tempResult.add(nums[start]);
+                    tempResult.add(nums[end]);
+                    result.add(tempResult);
+                  //  System.out.println("tempResult: "+tempResult+" start: "+start+" i: "+i+" end: "+end);
+                    int temp = nums[start];
+                    while(start<end && nums[start] == temp) {
+                        start++;
+                    }
+               //     System.out.println(" after result start: "+start);
+                } else if(sum < target) {
+                    start++;
+                } else {
+                    end--;
+                }
+            }
+            prev = nums[i];
+        }
+        
+        return result;
+    }
+}
+
+class Solution {
+    /*
+    In this question, we sort the array for instance:
+ Before:   [-1,0,1,2,-1,-4]
+    
+ After sorting:   [-4, -1, -1, 0, 1, 2]
+ 
+ lets say we iterate from end index (n) now we have a subarray from 
+ 0,1,2...n-1 index now if we array 2sum in this subarray and target is the n+1 index value because we know if a+b=c that means a, and b would be before c after sorting
+Similar we do the question a^2+b^2=C^2.
+    
+    */
+    public List<List<Integer>> threeSum(int[] nums) {
+     
+      //  [-4,-1,-1,0,1,2]
+        Arrays.sort(nums);
+        System.out.println(Arrays.toString(nums));
+        List<List<Integer>> answer=new ArrayList<>();
+        Set<String> visitedPairs=new HashSet<String>();
+        for(int i=nums.length-1;i>=0;i--){
+            int target=-nums[i];
+            int start=0;
+            int end=i-1;
+      //      System.out.println("target:"+nums[i]);
+            while(start<end){
+                
+                int sum=nums[start]+nums[end];
+             //   System.out.println("current sum:"+sum+" start index:"+start+" end index:"+end);
+                if(sum==target){
+            //        System.out.println("I am here");
+                    List<Integer> tempAnswer=new ArrayList<>();
+                  if(!visitedPairs.contains(nums[start]+"-"+nums[end]+"-"+nums[i])){
+                      
+                        tempAnswer.add(nums[start]);
+                    tempAnswer.add(nums[end]);
+                      tempAnswer.add(nums[i]);
+                    answer.add(tempAnswer);
+                      visitedPairs.add(nums[start]+"-"+nums[end]+"-"+nums[i]);
+                  }
+                  
+                    start++;
+                        end--;
+                }else if(sum>target){
+                    end--;
+                    
+                }else if(sum<target){
+                    start++;
+                }
+            }
+          
+            
+        }
+        return answer;
+    }
+}

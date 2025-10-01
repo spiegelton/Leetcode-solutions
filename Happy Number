@@ -1,0 +1,67 @@
+class Solution {
+    
+    public int getHappyNumber(int n) {
+        
+        int totalSquare = 0;
+        
+        while( n > 0) {
+            int lastDigit = n%10;
+            totalSquare += lastDigit*lastDigit;
+            n = n/10;
+        }
+        
+        return totalSquare;
+    }
+    public boolean isHappy(int n) {
+        
+        int slow = n;
+        int fast = n;
+        
+        do {
+            
+            slow = getHappyNumber(slow);
+            fast = getHappyNumber(getHappyNumber(fast));
+            
+        }while(slow != fast && slow != 1 && fast != 1);
+        
+        if(slow == 1 || fast == 1) {
+            return true;
+        }
+        
+        return false;
+        
+    }
+}
+
+class Solution {
+    public boolean isHappy(int n) {
+        
+        int slowPointer=getNextNum(n);
+        int fastPointer=getNextNum(getNextNum(n));
+        System.out.println("slowPointer: "+slowPointer);
+        System.out.println("fastPointer: "+fastPointer);
+        if(slowPointer==1||fastPointer==1){
+            return true;
+        }
+        while(fastPointer!=1&&fastPointer!=slowPointer){
+            slowPointer=getNextNum(slowPointer);
+            fastPointer=getNextNum(getNextNum(fastPointer));
+        }
+        
+        //Now at the end of the for loop, we know that slow and fast would point to 1
+        return fastPointer==1;
+        
+    }
+    
+    private int getNextNum(int num) {
+        
+        int totalSum=0;
+        while(num>0){
+            int lastDigit=num%10;
+            num=num/10;
+            totalSum+=lastDigit*lastDigit;
+            
+        }
+        return totalSum;    
+    }
+}
